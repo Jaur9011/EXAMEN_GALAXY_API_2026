@@ -1,0 +1,21 @@
+supply_name,quantity,unit,price_per_unit,supplier_id,expiry_date,reorder_level,is_active
+Toallas de bano,100,unidad,5.50,1,2027-12-31,20,true
+Jabon liquido,200,litro,3.20,1,2027-06-30,50,true
+Papel higienico,500,rollo,1.80,1,2027-12-31,100,true
+Shampoo,150,litro,4.50,1,2027-06-30,30,true
+Acondicionador,150,litro,4.80,1,2027-06-30,30,true
+Gel de ducha,120,litro,3.90,1,2027-06-30,25,true
+Agua mineral,300,botella,1.20,1,2027-03-31,60,true
+Cafe capsulas,250,caja,12.00,1,2027-12-31,50,true
+Te variado,180,caja,8.50,1,2027-12-31,40,true
+Galletas surtidas,160,paquete,6.00,1,2027-09-30,30,true
+Servilletas,400,paquete,2.50,1,2027-12-31,80,true
+Almohada extra,60,unidad,25.00,1,2028-12-31,10,true
+Frazada extra,50,unidad,45.00,1,2028-12-31,10,true
+Pantuflas,200,par,3.50,1,2027-12-31,40,true
+Gorra de ducha,250,unidad,1.00,1,2027-12-31,50,true
+Cepillo dental,180,kit,2.80,1,2027-06-30,35,true
+Maquinilla afeitar,150,unidad,1.50,1,2027-12-31,30,true
+Lapiz escritorio,300,unidad,0.80,1,2028-12-31,60,true
+Bloc de notas,300,unidad,1.20,1,2028-12-31,60,true
+Amenities kit,80,kit,15.00,1,2027-06-30,15,true

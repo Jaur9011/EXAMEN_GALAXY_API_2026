@@ -1,0 +1,557 @@
+{
+  "info": {
+    "_postman_id": "01d311d4-8e34-4283-baba-b702bb7c3842",
+    "name": "BookingAPI - Examen Final",
+    "description": "Colección de pruebas funcionales para el examen integrador - API Booking System",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "39747368"
+  },
+  "item": [
+    {
+      "name": "Auth & Clients",
+      "item": [
+        {
+          "name": "1. Crear Cliente",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// Pre-request: limpiar variables previas",
+                  "pm.environment.unset('client_id');",
+                  "pm.environment.unset('client_token');",
+                  "",
+                  "// Guardar datos del cliente como variables de entorno",
+                  "pm.environment.set('client_email', 'b2026@test.com');",
+                  "pm.environment.set('client_password', '1154786A');",
+                  "pm.environment.set('client_name', 'BRLuis Ruiz');",
+                  "pm.environment.set('client_document_id', '82350678');",
+                  "",
+                  "console.log('Pre-request: Preparando creación de cliente...');"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Test 1: Verificar status 201",
+                  "pm.test('Status code es 201 Created', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "// Test 2: Verificar que la respuesta es JSON",
+                  "pm.test('La respuesta es JSON', function () {",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+                  "});",
+                  "",
+                  "// Test 3: Verificar que el cliente fue creado correctamente",
+                  "pm.test('Cliente creado con datos correctos', function () {",
+                  "    const clientsdata = pm.response.json();",
+                  "    pm.expect(clientsdata).to.have.property('name');",
+                  "    pm.expect(clientsdata.name).to.eql(pm.variables.get('client_name'));",
+                  "    pm.expect(clientsdata).to.have.property('email');",
+                  "    pm.expect(clientsdata.email).to.eql(pm.variables.get('client_email'));",
+                  "});",
+                  "",
+                  "// Test 4: Guardar client_email y client_password en variable de entorno",
+                  "pm.test('Se guarda el email y password del cliente', function () {",
+                  "    const clientsdata = pm.response.json();",
+                  "",
+                  "    pm.expect(clientsdata).to.have.property('id');",
+                  "    pm.expect(clientsdata).to.have.property('email');",
+                  "",
+                  "    pm.environment.set('client_id', clientsdata.id);",
+                  "    pm.environment.set('client_email', clientsdata.email);",
+                  "",
+                  "    const data = JSON.parse(pm.request.body.raw);",
+                  "    const actualPassword = pm.variables.replaceIn(data.password);",
+                  "",
+                  "    pm.environment.set('client_password', actualPassword);",
+                  "",
+                  "    console.log('ID guardado:', clientsdata.id);",
+                  "    console.log('Email guardado:', clientsdata.email);",
+                  "    console.log('Password guardado:', actualPassword);",
+                  "});",
+                  "",
+                  "// Test 5: Tiempo de respuesta razonable",
+                  "pm.test('Tiempo de respuesta menor a 2000ms', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{client_name}}\",\n  \"email\": \"{{client_email}}\",\n  \"phone\": \"987654321\",\n  \"document_id\": \"{{client_document_id}}\",\n  \"address\": \"Av. Test 123\",\n  \"is_active\": true,\n  \"password\": \"{{client_password}}\"\n}\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/clients",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "clients"
+              ]
+            },
+            "description": "Crea un nuevo cliente en el sistema. Guarda el ID y credenciales en variables de entorno."
+          },
+          "response": []
+        },
+        {
+          "name": "2. Login del Cliente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Test 1: Verificar status 200",
+                  "pm.test('Status code es 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "// Test 2: Verificar que el token existe",
+                  "pm.test('El token de acceso extraido correctamente', function () {",
+                  "    const clientsdata = pm.response.json();",
+                  "    pm.expect(clientsdata).to.have.property('access_token');",
+                  "    pm.expect(clientsdata.access_token).to.be.a('string').and.not.empty;",
+                  "});",
+                  "",
+                  "// Test 3: Extraer y guardar token automáticamente",
+                  "pm.test('Token guardado en variable de entorno', function () {",
+                  "    const clientsdata = pm.response.json();",
+                  "    const token = clientsdata.access_token || clientsdata.token;",
+                  "    pm.environment.set('client_token', token);",
+                  "    console.log('Token guardado exitosamente');",
+                  "});",
+                  "",
+                  "// Test 4: Tipo de token",
+                  "pm.test('Tipo de token es Bearer', function () {",
+                  "    const clientsdata = pm.response.json();",
+                  "    if (clientsdata.token_type) {",
+                  "        pm.expect(clientsdata.token_type.toLowerCase()).to.eql('bearer');",
+                  "    }",
+                  "});",
+                  "",
+                  "// Test 5: Tiempo de respuesta",
+                  "pm.test('Tiempo de respuesta menor a 2000ms', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// Pre-request: Verificar que existen las credenciales",
+                  "const email = pm.environment.get('client_email');",
+                  "const password = pm.environment.get('client_password');",
+                  "",
+                  "if (!email || !password) {",
+                  "    console.error('ERROR: No se encontraron credenciales. Ejecutar primero Crear Cliente.');",
+                  "    throw new Error('Credenciales no disponibles');",
+                  "}",
+                  "",
+                  "console.log('Pre-request: Iniciando sesión con email:', email);"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{client_email}}\",\n  \"password\": \"{{client_password}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/clients/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "clients",
+                "login"
+              ]
+            },
+            "description": "Autenticación del cliente. Extrae y guarda el token JWT automáticamente."
+          },
+          "response": []
+        },
+        {
+          "name": "3. Verificar Usuario Autenticado (me)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Test 1: Verificar status 200",
+                  "pm.test('Status code es 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "// Test 2: Verificar que el usuario está activo",
+                  "pm.test('Usuario está activo', function () {",
+                  "    const clientsdata = pm.response.json();",
+                  "    pm.expect(clientsdata).to.have.property('is_active');",
+                  "    pm.expect(clientsdata.is_active).to.be.true;",
+                  "});",
+                  "",
+                  "// Test 3: Verificar que el email es correcto",
+                  "pm.test('Email del usuario es correcto', function () {",
+                  "    const clientsdata = pm.response.json();",
+                  "    const expectedEmail = pm.environment.get('client_email');",
+                  "    pm.expect(clientsdata.email).to.eql(expectedEmail);",
+                  "});",
+                  "",
+                  "// Test 4: Verificar que el ID existe",
+                  "pm.test('ID del usuario correcto', function () {",
+                  "    const clientsdata = pm.response.json();",
+                  "    pm.expect(clientsdata).to.have.property('id');",
+                  "    pm.expect(clientsdata.id).to.not.be.null;",
+                  "});",
+                  "",
+                  "// Test 5: Verificar estructura completa del perfil",
+                  "pm.test('Perfil tiene campos requeridos', function () {",
+                  "    const clientsdata = pm.response.json();",
+                  "    pm.expect(clientsdata).to.have.keys(['id', 'email', 'name', 'is_active']);",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// Pre-request: Verificar que existe el token",
+                  "const token = pm.environment.get('client_token');",
+                  "",
+                  "if (!token) {",
+                  "    console.error('ERROR: No existe token. Ejecutar Login primero.');",
+                  "    throw new Error('Token no disponible');",
+                  "}",
+                  "",
+                  "console.log('Pre-request: Token disponible, verificando usuario...');"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{client_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/clients/me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "clients",
+                "me"
+              ]
+            },
+            "description": "Obtiene el perfil del usuario autenticado usando el token JWT."
+          },
+          "response": []
+        },
+        {
+          "name": "4. Obtener Lista de Clientes",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// Pre-request: Validar token disponible",
+                  "const token = pm.environment.get('client_token');",
+                  "if (!token) {",
+                  "    throw new Error('Token no disponible. Ejecutar Login primero.');",
+                  "}",
+                  "console.log('Pre-request: Obteniendo lista de clientes...');"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Test 1: Verificar status 200",
+                  "pm.test('Status code es 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "// Test 2: La respuesta tiene items",
+                  "pm.test('La respuesta es una lista', function () {",
+                  "    const clientsdata = pm.response.json();",
+                  "    pm.expect(clientsdata).to.have.property('items');",
+                  "    pm.expect(clientsdata.items).to.be.an('array');",
+                  "});",
+                  "",
+                  "// Test 3: La lista no está vacía",
+                  "pm.test('La lista de clientes no está vacía', function () {",
+                  "    const clientsdata = pm.response.json();",
+                  "    pm.expect(clientsdata.items.length).to.be.above(0);",
+                  "});",
+                  "",
+                  "// Test 4: Todos los clientes tienen email",
+                  "pm.test('Todos los clientes tienen email', function () {",
+                  "    const clientsdata = pm.response.json();",
+                  "    clientsdata.items.forEach(function(client) {",
+                  "        pm.expect(client).to.have.property('email');",
+                  "        pm.expect(client.email).to.be.a('string').and.not.empty;",
+                  "    });",
+                  "});",
+                  "",
+                  "// Test 5: Los clientes tienen ID",
+                  "pm.test('Todos los clientes tienen ID', function () {",
+                  "    const clientsdata = pm.response.json();",
+                  "    clientsdata.items.forEach(function(client) {",
+                  "        pm.expect(client).to.have.property('id');",
+                  "    });",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{client_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/clients",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "clients"
+              ]
+            },
+            "description": "Obtiene el listado completo de clientes registrados."
+          },
+          "response": []
+        },
+        {
+          "name": "5. Actualizar Cliente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Test 1: Verificar status 200",
+                  "pm.test('Status code es 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "// Test 2: Verificar datos actualizados",
+                  "pm.test('Datos actualizados correctamente', function () {",
+                  "    const clientsdata = pm.response.json();",
+                  "    pm.expect(clientsdata.name).to.eql('ALuis Updated');",
+                  "});",
+                  "",
+                  "// Test 3: El ID es el mismo",
+                  "pm.test('El ID del cliente no cambió', function () {",
+                  "    const clientsdata = pm.response.json();",
+                  "    const clientId = pm.environment.get('client_id');",
+                  "    pm.expect(String(clientsdata.id)).to.eql(String(clientId));",
+                  "});",
+                  "",
+                  "// Test 4: El email no cambió",
+                  "pm.test('El email del cliente no cambió', function () {",
+                  "    const clientsdata = pm.response.json();",
+                  "    pm.expect(clientsdata.email).to.eql(pm.environment.get('client_email'));",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// Pre-request: Verificar que existe el client_id",
+                  "const clientId = pm.environment.get('client_id');",
+                  "const token = pm.environment.get('client_token');",
+                  "",
+                  "if (!clientId) {",
+                  "    throw new Error('client_id no disponible. Ejecutar Crear Cliente primero.');",
+                  "}",
+                  "if (!token) {",
+                  "    throw new Error('Token no disponible. Ejecutar Login primero.');",
+                  "}",
+                  "",
+                  "console.log('Pre-request: Actualizando cliente ID:', clientId);"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{client_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"ALuis Updated\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/clients/{{client_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "clients",
+                "{{client_id}}"
+              ]
+            },
+            "description": "Actualiza los datos del cliente creado. Verifica que los cambios fueron aplicados."
+          },
+          "response": []
+        },
+        {
+          "name": "6. Eliminar Cliente",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// Pre-request: Verificar que existe el client_id",
+                  "const clientId = pm.environment.get('client_id');",
+                  "const token = pm.environment.get('client_token');",
+                  "",
+                  "if (!clientId) {",
+                  "    throw new Error('client_id no disponible. Ejecutar Crear Cliente primero.');",
+                  "}",
+                  "if (!token) {",
+                  "    throw new Error('Token no disponible. Ejecutar Login primero.');",
+                  "}",
+                  "",
+                  "console.log('Pre-request: Eliminando cliente ID:', clientId);"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Test 1: Verificar status 200",
+                  "pm.test('Status code es 204 No Content', function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});",
+                  "",
+                  "// Test 2: El Body está vacío",
+                  "pm.test('El cuerpo de respuesta está vacío', function () {",
+                  "    pm.expect(pm.response.text()).to.be.empty;",
+                  "});",
+                  "",
+                  "// Test 3: Limpiar variables de entorno",
+                  "pm.test('Limpiar variables de entorno', function () {",
+                  "    pm.environment.unset('client_id');",
+                  "    pm.environment.unset('client_token');",
+                  "    console.log('Variables limpiadas correctamente');",
+                  "    pm.expect(true).to.be.true;",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{client_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/clients/{{client_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "clients",
+                "{{client_id}}"
+              ]
+            },
+            "description": "Elimina el cliente creado durante el flujo de pruebas."
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000/v1"
+    }
+  ]
+}
